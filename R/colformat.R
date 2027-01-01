@@ -62,6 +62,11 @@ colformat_md <- function(x,
 
   texts <- purrr::map_chr(content[, col], paragraph2txt)
 
+  defer <- document_citations()
+  if (defer) {
+    pandoc_args <- c(pandoc_args, lua("defer-citations.lua"))
+  }
+
   # Must evaluate outside add_footnotes due to lazy evaluation of arguments
   ft <- flextable::compose(x,
     i = seq_len(nrow(dataset)), j = col, part = part,
@@ -81,7 +86,11 @@ colformat_md <- function(x,
   structure(
     add_footnotes(ft, .footnote_options),
     class = c("ftExtra", class(ft)),
-    citations = collect_citations(paste(texts, collapse = "\n\n"))
+    citations = if (defer) {
+      ""
+    } else {
+      collect_citations(paste(texts, collapse = "\n\n"))
+    }
   )
 }
 
