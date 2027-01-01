@@ -20,7 +20,7 @@ test_with_pandoc("numbered table citations follow the surrounding document", {
     "Opening @a", "",
     "```{r, echo=FALSE}",
     "tab <- function(x) ftExtra::colformat_md(",
-    "  flextable::flextable(data.frame(x = x)), .defer_citations = TRUE)",
+    "  flextable::flextable(data.frame(x = x)))",
     'tab(c("New @b", "Repeated @a", "Literal `@c`"))',
     "```", "", "Later @c", "",
     "```{r, echo=FALSE}", 'tab(c("Again @b", "Group [@a; @c]"))', "```"

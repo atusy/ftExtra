@@ -433,18 +433,10 @@ Suppose the opening paragraph cites A and a table then cites B followed by A.
 For Vancouver numbering the table should show B (2) and A (1). A fixed offset
 cannot account for the repeated reference.
 
-For R Markdown HTML and Word documents with Pandoc 3 or later, set
-`.defer_citations = TRUE` on every call to `colformat_md()` that handles
-citations, including tables in later chunks.
-
-```{r, eval=FALSE}
-colformat_md(flextable(data.frame(source = c("@b", "@a"))),
-             .defer_citations = TRUE)
-```
-
-Keep the bibliography and CSL in the document header. Pass the document
-filter to `render()` so Pandoc processes the table citations together with
-the prose before writing the bibliography.
+For R Markdown HTML and Word documents with Pandoc 3 or later, use
+`colformat_md()` as usual. Keep the bibliography and CSL in the document
+header. Pass the installed filter to `render()` so Pandoc processes table
+citations together with the prose before writing the bibliography.
 
 ```{r, eval=FALSE}
 filter <- system.file("lua", "document-citations.lua", package = "ftExtra")
@@ -453,9 +445,11 @@ rmarkdown::render("report.Rmd", output_options = list(
 ))
 ```
 
-This mode uses temporary markers until the filter runs. Without the filter,
-or when exporting a standalone table, the markers will remain visible.
-Table citations are inserted as plain text. Use this for numeric styles
+Create the tables while knitting the document. The filter replaces temporary
+markers in the HTML or Word output, so avoid reusing those tables for
+standalone exports. Use fixed column widths for citation columns because
+`autofit()` measures the temporary markers. Table citations are inserted
+as plain text. Use this for numeric styles
 that do not require hyperlinks, superscripts or footnotes in cells.
 
 # Math

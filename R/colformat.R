@@ -8,10 +8,6 @@
 #'   order of "header" and "body".
 #' @param .sep
 #'   A separator of paragraphs and list items (default: `"\n\n"`)
-#' @param .defer_citations For numbered citations in R Markdown HTML or Word
-#'   output, let the document handle citations in reading order. Requires
-#'   Pandoc 3 or later and the document filter described in the
-#'   [formatting guide](https://ftextra.atusy.net/articles/format_columns.html#citations).
 #' @inheritParams as_paragraph_md
 #'
 #' @examples
@@ -34,8 +30,7 @@ colformat_md <- function(x,
                          replace_na = "",
                          .from = "markdown+autolink_bare_uris-raw_html-raw_attribute",
                          .footnote_options = footnote_options(),
-                         .sep = "\n\n",
-                         .defer_citations = FALSE) {
+                         .sep = "\n\n") {
   .j <- rlang::enexpr(j)
   part <- match.arg(part)
   .footnote_options$caller <- "colformat_md"
@@ -49,8 +44,7 @@ colformat_md <- function(x,
         md_extensions = md_extensions,
         pandoc_args = pandoc_args, metadata = metadata,
         replace_na = replace_na, .from = .from,
-        .footnote_options = .footnote_options, .sep = .sep,
-        .defer_citations = .defer_citations
+        .footnote_options = .footnote_options, .sep = .sep
       )
       .footnote_options$value <- list()
     }
@@ -68,10 +62,8 @@ colformat_md <- function(x,
 
   texts <- purrr::map_chr(content[, col], paragraph2txt)
 
-  if (.defer_citations) {
-    if (!rmarkdown::pandoc_available("3.0")) {
-      stop("Deferred citations require Pandoc 3 or later")
-    }
+  defer <- document_citations()
+  if (defer) {
     pandoc_args <- c(pandoc_args, lua("defer-citations.lua"))
   }
 
@@ -94,7 +86,7 @@ colformat_md <- function(x,
   structure(
     add_footnotes(ft, .footnote_options),
     class = c("ftExtra", class(ft)),
-    citations = if (.defer_citations) {
+    citations = if (defer) {
       ""
     } else {
       collect_citations(paste(texts, collapse = "\n\n"))

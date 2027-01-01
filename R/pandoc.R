@@ -29,3 +29,19 @@ lua_filters <- function(.sep = "\n\n") {
     }
   )
 }
+
+# Only defer when the matching filter will run on the enclosing document.
+document_citations <- function() {
+  if (!isTRUE(getOption("knitr.in.progress"))) {
+    return(FALSE)
+  }
+  args <- knitr::opts_knit$get("rmarkdown.pandoc.args")
+  filter <- lua("document-citations.lua")[[2L]]
+  if (!any(args %in% c(filter, paste0("--lua-filter=", filter)))) {
+    return(FALSE)
+  }
+  if (!rmarkdown::pandoc_available("3.0")) {
+    stop("Document citations require Pandoc 3 or later")
+  }
+  knitr::is_html_output() || knitr::pandoc_to("docx")
+}
