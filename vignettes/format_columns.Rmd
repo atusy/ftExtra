@@ -427,8 +427,36 @@ data.frame(
   flextable::autofit(add_w = 0.2)
 ```
 
-If citation style such as Vancouver requires citations be numbered sequentially and consistently with the body,
-manually offset the number for example by `colformat_md(.cite_offset = 5)`.
+### Numbered citations across prose and tables
+
+Suppose the opening paragraph cites A and a table then cites B followed by A.
+For Vancouver numbering the table should show B (2) and A (1). A fixed offset
+cannot account for the repeated reference.
+
+For R Markdown HTML and Word documents with Pandoc 3 or later, set
+`.defer_citations = TRUE` on every call to `colformat_md()` that handles
+citations, including tables in later chunks.
+
+```{r, eval=FALSE}
+colformat_md(flextable(data.frame(source = c("@b", "@a"))),
+             .defer_citations = TRUE)
+```
+
+Keep the bibliography and CSL in the document header. Pass the document
+filter to `render()` so Pandoc processes the table citations together with
+the prose before writing the bibliography.
+
+```{r, eval=FALSE}
+filter <- system.file("lua", "document-citations.lua", package = "ftExtra")
+rmarkdown::render("report.Rmd", output_options = list(
+  pandoc_args = c("--lua-filter", filter)
+))
+```
+
+This mode uses temporary markers until the filter runs. Without the filter,
+or when exporting a standalone table, the markers will remain visible.
+Table citations are inserted as plain text. Use this for numeric styles
+that do not require hyperlinks, superscripts or footnotes in cells.
 
 # Math
 
